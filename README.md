@@ -7,9 +7,12 @@ Intel® AI Gaming Assistant Library is an AI-powered local backend service that 
 ## What's Inside?
 
 - **Vision** — Screenshot-based scene recognition and image retrieval
-- **Knowledge Base** — RAG pipeline with embedding, reranking, and LLM-based Q&A
+- **Knowledge Base** — RAG pipeline with hybrid retrieval (dense + BM25), reranking, and LLM-based Q&A, with optional multi-query rewriting and relevance gating
 - **Memory** — Persistent conversation memory management
 - **MMR** — Multimodal retrieval combining vision and semantic search
+- **ASR** — Speech-to-text recognition with hotword support
+- **OCR** — Optical character recognition on screenshots and images
+- **BAR** — Boss action recognition, tracking, and annotation workflow
 
 The server exposes a local HTTP API (default port `9190`) for client integration.
 
@@ -24,21 +27,9 @@ The server exposes a local HTTP API (default port `9190`) for client integration
 | RAM | 16 GB minimum, 32 GB recommended |
 | Disk | 20 GB free space |
 
-> **Note:** The LLM, embedding and rerank models are **not bundled** in this release. See [Getting Started](#getting-started) for model download instructions.
+> **Note:** Models are **not bundled** in this release. See [Getting Started](#getting-started) for model download instructions.
 
 ## Getting Started
-
-### 0. Download GameAssistantToolServer
-
-Download the newest `GameAssistantToolServer.7z` package from the [Releases](https://github.com/GameTechDev/IntelAIGamingAssistantLibrary/releases) page.
-
-Once the download is complete, extract the archive `GameAssistantToolServer.7z`.
-
-> **Note:** We recommend extracting the GameAssistantToolServer to the root directory or a directory with a short name, such as `D:\` or `D:\apps\`.
->
-> This is because the GameAssistantToolServer names some files using MD5 or SHA256 hashes when storing them. If the full path of a file exceeds Windows' 260-character limit, it will result in a file read failure.
->
-> You can also specify the directory where data should be saved by modifying the `saves` setting in `config\gameassistanttoolserver.json`.
 
 ### 1. Download Models
 
@@ -51,6 +42,10 @@ The following model directories must be placed under the `models\` folder alongs
 | `models\rerank` | Rerank model — OpenVINO IR format |
 | `models\splitter` | Text splitter model |
 | `models\mmr` | Multimodal embedding model — OpenVINO IR format |
+| `models\asr\speech` | ASR speech recognition model — OpenVINO IR format |
+| `models\asr\punc` | ASR punctuation model — OpenVINO IR format (optional) |
+| `models\ocr` | OCR detection and recognition models with character dictionary |
+| `models\bar` | BAR model bundle and predictor assets |
 
 The LLM, embedding, and rerank models are interchangeable. Any compatible model in OpenVINO IR format can be used. Pre-converted models are available on the [OpenVINO community on Hugging Face](https://huggingface.co/OpenVINO). You can also convert models yourself using [Optimum-Intel](https://github.com/huggingface/optimum-intel).
 
@@ -58,11 +53,15 @@ For the splitter model, you can download the language-specific package from the 
 
 For MMR, the default configuration loads from `models\mmr\gme` (configured by `config\mmr.json`, field `mmr.gme.model_path`). You can download the model from [Alibaba-NLP on Hugging Face](https://huggingface.co/Alibaba-NLP/gme-Qwen2-VL-7B-Instruct) and convert the model using [Optimum-Intel](https://github.com/huggingface/optimum-intel).
 
+For ASR, the speech recognition model is loaded from `models\asr\speech` and the punctuation model from `models\asr\punc` (configured by `config\gameassistanttoolserver.json`, field `asr`). If the punctuation model directory is missing, the service falls back to a Whisper-based model.
+
+For OCR, the detection and recognition models are PaddleOCR-style models converted to OpenVINO IR format. They are placed under `models\ocr` together with the character dictionary `ppocr_keys_v1.txt`.
+
 In addition, we provide scripts and instructions under [`demo/dowload_models`](./demo/dowload_models) to download and arrange models from ModelScope for local personal evaluation and validation. These downloaded models are not part of the Game Assistant service release itself, and their use is subject to the applicable model licenses. At present, they are for personal use only and may not be used for commercial purposes.
 
 ### 2. Run the Server
 
-Double-click `GameAssistantToolServer.exe` in `GameAssistantToolServer` folder to start the service.
+Extract `GameAssistantToolServer.7z`, then double-click `GameAssistantToolServer.exe` in the extracted folder to start the service.
 
 The server starts on `127.0.0.1:9190` by default. See `config\gameassistanttoolserver.json` to change the host or port.
 
@@ -80,9 +79,11 @@ All configuration files are located in the `config\` folder:
 
 | File | Description |
 |------|-------------|
-| `gameassistanttoolserver.json` | Main server config (host, port, model paths, feature toggles) |
+| `gameassistanttoolserver.json` | Main server config (host, port, model paths, feature toggles, ASR settings) |
 | `memory.json` | Memory service configuration |
 | `mmr.json` | MMR service configuration |
+| `ocr.json` | OCR service configuration |
+| `bar.json` | BAR service configuration |
 | `runtime.json` | Runtime behavior settings |
 | `logger.json` | Logging configuration |
 

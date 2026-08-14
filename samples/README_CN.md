@@ -10,6 +10,10 @@
 - `memory/`：Memory 服务示例（结构化记录 + 图片插入 / 构建 / 检索）。
 - `mmr/`：MMR 服务示例（多模态文本/图片插入与检索）。
 - `vision/`：Vision 服务示例（场景图片插入 / 构建 / 查询）。
+- `asr/`：ASR 服务示例（原始采样 / 音频文件 / OpenAI 兼容接口识别）。
+- `ocr/`：OCR 服务示例（图片文字识别，可选返回文本框）。
+- `bar/`：BAR 服务示例（Boss 动作识别：插入 / 构建 / 查询）。
+- `vlm/`：VLM 服务示例（纯文本与文本+图片的流式问答）。
 - `requirements.txt`：示例脚本依赖。
 
 ## 前置条件
@@ -101,6 +105,69 @@ python run_vision_sample.py
 5. 校验 top-1 picture_id 是否符合预期。
 6. 删除实例并清理。
 
+### 5) ASR 示例
+
+```bat
+cd asr
+python run_asr_sample.py
+```
+
+流程说明：
+
+1. 使用随附的音频文件 `asr/sample_audio/demo_speech.wav`。
+2. 检查 ASR 服务启用状态。
+3. 以原始采样（JSON 列表，由 wav 解码得到）方式查询。
+4. 以上传音频文件方式查询。
+5. 调用 OpenAI 兼容接口 `/v1/audio/transcriptions` 查询。
+
+### 6) OCR 示例
+
+```bat
+cd ocr
+python run_ocr_sample.py
+```
+
+流程说明：
+
+1. 在 `ocr/sample_images` 下生成带文字行的演示图片。
+2. 检查 OCR 服务启用状态。
+3. 查询 OCR 并打印识别文本。
+4. 以 `return_boxes=True` 再次查询并打印文本框。
+5. 查询一张空白图片展示空结果。
+
+### 7) BAR 示例
+
+```bat
+cd bar
+python run_bar_sample.py
+```
+
+流程说明：
+
+1. 在 `bar/sample_frames` 下生成演示 Boss 动作（移动形状）。
+2. 初始化一个 BAR 实例。
+3. 插入一个 Boss 动作。
+4. 在第 0 帧添加点位标注。
+5. 执行 process 与 build。
+6. 用一帧发起查询并打印识别的 Boss 动作。
+7. 删除实例并清理。
+
+### 8) VLM 示例
+
+```bat
+cd vlm
+python run_vlm_sample.py
+```
+
+流程说明：
+
+1. 在 `vlm/sample_images` 下生成演示图片。
+2. 检查 VLM 服务启用状态。
+3. 以纯文本发起查询。
+4. 以文本 + 图片发起查询。
+5. 以文本 + 两张图片发起查询。
+6. 打印流式返回的完整回答。
+
 ## Host 与端口
 
 所有示例默认使用：
@@ -113,6 +180,10 @@ python run_vision_sample.py
 - `memory/memory_api.py`
 - `mmr/mmr_api.py`
 - `vision/vision_api.py`
+- `asr/asr_api.py`
+- `ocr/ocr_api.py`
+- `bar/bar_api.py`
+- `vlm/vlm_api.py`
 
 ## 预期输出
 

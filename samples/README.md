@@ -10,6 +10,10 @@ This directory contains runnable client examples for the local GameAssistantTool
 - `memory/`: Memory service sample (insert/build/search structured records with images).
 - `mmr/`: MMR service sample (multimodal insert/query by text and image).
 - `vision/`: Vision service sample (scene image insert/build/query).
+- `asr/`: ASR service sample (query audio by raw samples, file, or OpenAI API).
+- `ocr/`: OCR service sample (query text from an image, with or without boxes).
+- `bar/`: BAR service sample (boss action recognition: insert/build/query).
+- `vlm/`: VLM service sample (streamed text / text+image chat).
 - `requirements.txt`: Python dependencies for all sample scripts.
 
 ## Prerequisites
@@ -101,6 +105,69 @@ What it does:
 5. Verifies top-1 picture id matches expectation.
 6. Cleans up instance.
 
+### 5) ASR Sample
+
+```bat
+cd asr
+python run_asr_sample.py
+```
+
+What it does:
+
+1. Uses the provided audio file `asr/sample_audio/demo_speech.wav`.
+2. Checks the ASR service enable state.
+3. Queries ASR by raw samples (JSON list decoded from the wav).
+4. Queries ASR by uploading the audio file.
+5. Queries ASR via the OpenAI-compatible `/v1/audio/transcriptions` endpoint.
+
+### 6) OCR Sample
+
+```bat
+cd ocr
+python run_ocr_sample.py
+```
+
+What it does:
+
+1. Generates a demo image with text lines under `ocr/sample_images`.
+2. Checks the OCR service enable state.
+3. Queries OCR and prints the recognized text.
+4. Queries again with `return_boxes=True` to show bounding boxes.
+5. Queries a blank image to show an empty result.
+
+### 7) BAR Sample
+
+```bat
+cd bar
+python run_bar_sample.py
+```
+
+What it does:
+
+1. Generates a demo boss action (a moving shape) under `bar/sample_frames`.
+2. Initializes one BAR instance.
+3. Inserts one boss action.
+4. Adds a point annotation to frame 0.
+5. Processes and builds the instance.
+6. Queries with a frame and prints the recognized boss action.
+7. Cleans up instance.
+
+### 8) VLM Sample
+
+```bat
+cd vlm
+python run_vlm_sample.py
+```
+
+What it does:
+
+1. Generates a demo image under `vlm/sample_images`.
+2. Checks the VLM service enable state.
+3. Queries the VLM with text only.
+4. Queries with text + image.
+5. Queries with text + two images.
+6. Prints the streamed answers.
+
 ## Host and Port
 
 All APIs default to:
@@ -113,6 +180,10 @@ If your server runs elsewhere, edit these files:
 - `memory/memory_api.py`
 - `mmr/mmr_api.py`
 - `vision/vision_api.py`
+- `asr/asr_api.py`
+- `ocr/ocr_api.py`
+- `bar/bar_api.py`
+- `vlm/vlm_api.py`
 
 ## Expected Result
 
